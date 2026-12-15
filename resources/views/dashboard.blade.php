@@ -244,15 +244,38 @@
                                         </thead>
                                         <tbody>
                                             @forelse($recentJournals ?? [] as $journal)
+                                                @php
+                                                    $classDisplay = data_get($journal, 'schoolClass.name')
+                                                        ?? data_get($journal, 'school_class.name')
+                                                        ?? data_get($journal, 'kelas.name')
+                                                        ?? (is_scalar($journal->kelas ?? null) ? $journal->kelas : null)
+                                                        ?? (is_scalar($journal->class_name ?? null) ? $journal->class_name : null)
+                                                        ?? '-';
+
+                                                    $rawTopic = data_get($journal, 'subject.name')
+                                                        ?? data_get($journal, 'materi_pembelajaran')
+                                                        ?? data_get($journal, 'materi')
+                                                        ?? data_get($journal, 'topic')
+                                                        ?? '-';
+
+                                                    if (is_array($rawTopic) || is_object($rawTopic)) {
+                                                        $topicDisplay = data_get($rawTopic, 'name')
+                                                            ?? data_get($rawTopic, 'title')
+                                                            ?? data_get($rawTopic, 'materi')
+                                                            ?? '-';
+                                                    } else {
+                                                        $topicDisplay = $rawTopic;
+                                                    }
+                                                @endphp
                                                 <tr>
                                                     <td>{{ $journal->tanggal ?? $journal->date ?? '-' }}</td>
-                                                    <td class="fw-medium">{{ $journal->nama_guru ?? $journal->teacher_name ?? (auth()->user()->name ?? '-') }}</td>
-                                                    <td>
-                                                        <span class="badge text-bg-light border">
-                                                            {{ $journal->kelas ?? $journal->class_name ?? '-' }}
-                                                        </span>
+                                                    <td class="fw-medium">
+                                                        {{ data_get($journal, 'teacher.name') ?? $journal->nama_guru ?? (auth()->user()->name ?? '-') }}
                                                     </td>
-                                                    <td>{{ $journal->materi ?? $journal->materi_pembelajaran ?? $journal->topic ?? $journal->subject ?? '-' }}</td>
+                                                    <td>
+                                                        <span class="badge text-bg-light border">{{ $classDisplay }}</span>
+                                                    </td>
+                                                    <td>{{ $topicDisplay }}</td>
                                                 </tr>
                                             @empty
                                                 <tr>
