@@ -20,7 +20,7 @@ class UserRoleSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'guru@journify.test'],
+            ['email' => 'guru@gmail.com'],
             [
                 'name' => 'Guru Pengajar',
                 'password' => Hash::make(config('services.journify.guru_password') ?: 'password123'),

@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return auth()->check()
-    ? redirect()->route('journals.index')
-    : redirect()->route('login');
+        ? redirect()->route('journals.index')
+        : view('welcome');
 });
 
 Route::middleware('guest')->group(function () {
