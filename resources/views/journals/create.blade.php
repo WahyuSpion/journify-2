@@ -209,11 +209,16 @@
                                             <option value="">Pilih Guru</option>
                                             @foreach($teacherOptions as $teacher)
                                                 @php
-                                                    $tId = data_get($teacher, 'id', $teacher);
+                                                    $tId = data_get($teacher, 'id')
+                                                        ?? data_get($teacher, 'user_id')
+                                                        ?? (is_scalar($teacher) ? $teacher : '');
+
                                                     $tName = data_get($teacher, 'name')
                                                         ?? data_get($teacher, 'nama_guru')
+                                                        ?? data_get($teacher, 'teacher_name')
+                                                        ?? data_get($teacher, 'user.name')
                                                         ?? data_get($teacher, 'nama')
-                                                        ?? $teacher;
+                                                        ?? (is_scalar($teacher) ? $teacher : 'Guru');
                                                 @endphp
                                                 <option value="{{ $tId }}" {{ (string) old('teacher_id') === (string) $tId ? 'selected' : '' }}>
                                                     {{ $tName }}
@@ -234,11 +239,14 @@
                                                 <option value="">Pilih Kelas</option>
                                                 @foreach($classOptions as $classItem)
                                                     @php
-                                                        $cId = data_get($classItem, 'id', $classItem);
-                                                        $cName = data_get($classItem, 'name')
+                                                        $cId = data_get($classItem, 'id')
+                                                            ?? (is_scalar($classItem) ? $classItem : '');
+
+                                                        $cName = data_get($classItem, 'class_name')
+                                                            ?? data_get($classItem, 'name')
                                                             ?? data_get($classItem, 'nama_kelas')
                                                             ?? data_get($classItem, 'nama')
-                                                            ?? $classItem;
+                                                            ?? (is_scalar($classItem) ? $classItem : 'Kelas');
                                                     @endphp
                                                     <option value="{{ $cId }}" {{ (string) old('class_id') === (string) $cId ? 'selected' : '' }}>
                                                         {{ $cName }}
@@ -275,12 +283,14 @@
                                                         ?? data_get($topic, 'name')
                                                         ?? data_get($topic, 'nama')
                                                         ?? data_get($topic, 'title')
-                                                        ?? $topic;
+                                                        ?? (is_scalar($topic) ? $topic : '');
+
                                                     $mLabel = data_get($topic, 'name')
                                                         ?? data_get($topic, 'nama')
                                                         ?? data_get($topic, 'title')
                                                         ?? data_get($topic, 'materi')
-                                                        ?? $topic;
+                                                        ?? data_get($topic, 'subject_name')
+                                                        ?? (is_scalar($topic) ? $topic : 'Materi');
                                                 @endphp
                                                 <option value="{{ $mVal }}" {{ (string) old('materi_pembelajaran') === (string) $mVal ? 'selected' : '' }}>
                                                     {{ $mLabel }}
