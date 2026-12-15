@@ -90,31 +90,16 @@
         .table thead th {
             background-color: var(--brand-soft);
             color: var(--brand-dark);
-            font-size: 0.75rem;
+            font-size: 0.82rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
             border-bottom: 1px solid #cbd5e1;
             white-space: nowrap;
         }
 
         .table tbody td {
             vertical-align: middle;
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             white-space: nowrap;
-        }
-
-        .attendance-pct {
-            color: var(--brand-primary);
-            font-weight: 700;
-            font-size: 0.88rem;
-            line-height: 1.2;
-        }
-
-        .attendance-sub {
-            color: #64748b;
-            font-size: 0.75rem;
-            line-height: 1.2;
         }
     </style>
 </head>
@@ -238,12 +223,12 @@
                             <div class="card-surface p-4 h-100">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
                                     <div>
-                                        <h2 class="h6 fw-bold mb-0">Aktivitas Jurnal Terakhir</h2>
-                                        <small class="text-secondary">Log pembelajaran dan validasi Kepala Sekolah</small>
+                                        <h2 class="h6 fw-bold mb-0">Jurnal Mengajar Terbaru</h2>
+                                        <small class="text-secondary">5 catatan jurnal terakhir yang tersimpan</small>
                                     </div>
                                     <a href="{{ route('journals.index') }}" class="small fw-semibold text-decoration-none"
                                        style="color: var(--brand-primary);">
-                                        Lihat Semua Jurnal <i class="bi bi-arrow-right"></i>
+                                        Lihat Semua <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </div>
 
@@ -251,41 +236,15 @@
                                     <table class="table table-hover mb-0">
                                         <thead>
                                             <tr>
-                                                <th>Tanggal &amp; Waktu</th>
-                                                <th>Kelas / Rombel</th>
+                                                <th>Tanggal</th>
+                                                <th>Nama Guru</th>
+                                                <th>Kelas</th>
                                                 <th>Materi Pembelajaran</th>
-                                                <th class="text-end">Presensi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @forelse($recentJournals ?? [] as $journal)
                                                 @php
-                                                    $dateRaw = $journal->tanggal ?? $journal->date ?? $journal->created_at ?? null;
-                                                    $dateDisplay = '-';
-                                                    $timeDisplay = null;
-
-                                                    if ($dateRaw instanceof \Carbon\CarbonInterface) {
-                                                        $dateDisplay = $dateRaw->translatedFormat('d M Y');
-                                                        $timeDisplay = $dateRaw->format('H:i');
-                                                    } elseif (is_string($dateRaw) && $dateRaw !== '') {
-                                                        try {
-                                                            $parsed = \Carbon\Carbon::parse($dateRaw);
-                                                            $dateDisplay = $parsed->translatedFormat('d M Y');
-                                                            if (str_contains($dateRaw, ':')) {
-                                                                $timeDisplay = $parsed->format('H:i');
-                                                            }
-                                                        } catch (\Throwable $e) {
-                                                            $dateDisplay = $dateRaw;
-                                                        }
-                                                    }
-
-                                                    if (!$timeDisplay) {
-                                                        $timeDisplay = $journal->jam_ke
-                                                            ?? $journal->waktu
-                                                            ?? $journal->jam_mulai
-                                                            ?? null;
-                                                    }
-
                                                     $classDisplay = data_get($journal, 'schoolClass.name')
                                                         ?? data_get($journal, 'schoolClass.nama_kelas')
                                                         ?? data_get($journal, 'schoolClass.nama')
@@ -319,38 +278,16 @@
                                                     } else {
                                                         $topicDisplay = $rawTopic;
                                                     }
-
-                                                    $hadir = $journal->hadir ?? $journal->jumlah_hadir ?? $journal->present ?? null;
-                                                    $totalSiswa = $journal->total_siswa ?? $journal->jumlah_siswa ?? $journal->total_students ?? null;
-                                                    $presensiPct = $journal->presensi_persen ?? $journal->attendance_percentage ?? null;
-
-                                                    if ($presensiPct === null && is_numeric($hadir) && is_numeric($totalSiswa) && (float) $totalSiswa > 0) {
-                                                        $presensiPct = round(((float) $hadir / (float) $totalSiswa) * 100) . '%';
-                                                    } elseif (is_numeric($presensiPct)) {
-                                                        $presensiPct = $presensiPct . '%';
-                                                    }
                                                 @endphp
                                                 <tr>
-                                                    <td>
-                                                        <div class="fw-semibold text-dark">{{ $dateDisplay }}</div>
-                                                        @if($timeDisplay)
-                                                            <div class="attendance-sub">{{ $timeDisplay }}</div>
-                                                        @endif
+                                                    <td>{{ $journal->tanggal ?? $journal->date ?? '-' }}</td>
+                                                    <td class="fw-medium">
+                                                        {{ data_get($journal, 'teacher.name') ?? $journal->nama_guru ?? (auth()->user()->name ?? '-') }}
                                                     </td>
                                                     <td>
-                                                        <span class="badge text-bg-light border fw-semibold">{{ $classDisplay }}</span>
+                                                        <span class="badge text-bg-light border">{{ $classDisplay }}</span>
                                                     </td>
-                                                    <td class="fw-medium text-dark">{{ $topicDisplay }}</td>
-                                                    <td class="text-end">
-                                                        @if($presensiPct)
-                                                            <div class="attendance-pct">{{ $presensiPct }}</div>
-                                                            @if(is_numeric($hadir) && is_numeric($totalSiswa))
-                                                                <div class="attendance-sub">{{ $hadir }}/{{ $totalSiswa }} Hadir</div>
-                                                            @endif
-                                                        @else
-                                                            <span class="text-secondary small">-</span>
-                                                        @endif
-                                                    </td>
+                                                    <td>{{ $topicDisplay }}</td>
                                                 </tr>
                                             @empty
                                                 <tr>
