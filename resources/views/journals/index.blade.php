@@ -2,64 +2,301 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Jurnal Mengajar - Journify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --brand-dark: #064e3b;
+            --brand-primary: #0f766e;
+            --brand-soft: #f0fdfa;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8f9ff;
+            color: #0f172a;
+        }
+
+        .sidebar {
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .logo-jf {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #065f46 0%, #0f766e 100%);
+            color: #ffffff;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .nav-link-item {
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-link-item.active,
+        .nav-link-item:hover {
+            background-color: var(--brand-soft);
+            color: var(--brand-primary);
+        }
+
+        .card-surface {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
+            border: 1px solid #ccfbf1;
+            border-radius: 16px;
+        }
+
+        .btn-brand {
+            background-color: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-brand:hover,
+        .btn-brand:focus {
+            background-color: var(--brand-dark);
+            border-color: var(--brand-dark);
+            color: #ffffff;
+        }
+
+        .table thead th {
+            background-color: var(--brand-soft);
+            color: var(--brand-dark);
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-bottom: 1px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+    </style>
 </head>
-<body class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h2 class="mb-0">Daftar Jurnal Mengajar Guru</h2>
-            @auth
-                <small class="text-muted">
-                    Login sebagai: <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->role }})
-                </small>
-            @endauth
-        </div>
+<body>
+    @php
+        $items = $journals ?? ($recentJournals ?? collect());
+    @endphp
 
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-        </form>
-    </div>
-
-    <a href="{{ route('journals.create') }}" class="btn btn-primary mb-3">Tambah Jurnal Baru</a>
-    
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>Tanggal</th>
-                <th>Nama Guru</th>
-                <th>Kelas</th>
-                <th>Materi Pembelajaran</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($journals as $index => $journal)
-            <tr>
-                <td>{{ $index + 1 }}</td>
-                <td>{{ $journal->date }}</td>
-                <td>{{ $journal->teacher->name ?? '-' }}</td>
-                <td>{{ $journal->schoolClass->class_name ?? '-' }}</td>
-                <td>{{ $journal->subject->name ?? '-' }}</td>
-                <td>
-                    <div class="d-flex gap-1">
-                        <a href="{{ route('journals.edit', $journal->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                        <form action="{{ route('journals.destroy', $journal->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus jurnal ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                        </form>
+    <div class="container-fluid p-0">
+        <div class="row g-0 min-vh-100">
+            <!-- Sidebar -->
+            <aside class="col-lg-3 col-xl-2 sidebar p-3 p-lg-4 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="logo-jf">JF</div>
+                        <div>
+                            <div class="fw-bold lh-1">Journify</div>
+                            <small class="text-secondary" style="font-size: 0.75rem;">Sistem Jurnal Mengajar</small>
+                        </div>
                     </div>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
+
+                    <div class="d-flex flex-column gap-1">
+                        <a href="{{ route('dashboard') }}" class="nav-link-item">
+                            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                        </a>
+                        <a href="{{ route('journals.index') }}" class="nav-link-item active">
+                            <i class="bi bi-journal-text"></i> Daftar Jurnal
+                        </a>
+                        <a href="{{ route('journals.create') }}" class="nav-link-item">
+                            <i class="bi bi-plus-circle"></i> Tambah Jurnal
+                        </a>
+                    </div>
+                </div>
+
+                <div class="pt-4 mt-4 border-top">
+                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-semibold rounded-3">
+                            <i class="bi bi-box-arrow-right me-1"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Area Utama -->
+            <div class="col-lg-9 col-xl-10 d-flex flex-column">
+                <!-- Topbar -->
+                <header class="bg-white border-bottom px-3 px-lg-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="small text-secondary">
+                        <i class="bi bi-calendar3 me-1"></i> {{ now()->translatedFormat('l, d F Y') }}
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                              style="background-color: var(--brand-soft); color: var(--brand-primary);">
+                            {{ auth()->user()->name ?? 'Guru Pengajar' }}
+                        </span>
+                    </div>
+                </header>
+
+                <!-- Konten Daftar Jurnal -->
+                <main class="p-3 p-lg-4 flex-grow-1">
+                    @if(session('success'))
+                        <div class="alert alert-success border-0 shadow-sm rounded-3 py-2 px-3 small mb-4">
+                            <i class="bi bi-check-circle-fill me-1"></i> {{ session('success') }}
+                        </div>
+                    @endif
+
+                    <!-- Header Banner -->
+                    <div class="hero-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <h1 class="h4 fw-bold mb-1">Daftar Jurnal Mengajar Guru</h1>
+                            <p class="text-secondary small mb-0">
+                                Login sebagai: <strong class="text-dark">{{ auth()->user()->name ?? 'Guru Pengajar' }}</strong>
+                                @if(auth()->user()->role ?? false)
+                                    ({{ auth()->user()->role }})
+                                @endif
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ route('journals.create') }}" class="btn btn-brand px-3 py-2">
+                                <i class="bi bi-plus-lg me-1"></i> Tambah Jurnal Baru
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Daftar Jurnal -->
+                    <div class="card-surface p-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <h2 class="h6 fw-bold mb-0">Rekap Jurnal Mengajar</h2>
+                                <small class="text-secondary">Kelola catatan harian pembelajaran yang telah tersimpan</small>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Tanggal</th>
+                                        <th>Nama Guru</th>
+                                        <th>Kelas</th>
+                                        <th>Materi Pembelajaran</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($items as $index => $journal)
+                                        @php
+                                            $rowNumber = method_exists($items, 'firstItem')
+                                                ? ($items->firstItem() + $index)
+                                                : ($index + 1);
+
+                                            $classDisplay = data_get($journal, 'schoolClass.name')
+                                                ?? data_get($journal, 'schoolClass.nama_kelas')
+                                                ?? data_get($journal, 'schoolClass.nama')
+                                                ?? data_get($journal, 'school_class.name')
+                                                ?? data_get($journal, 'school_class.nama_kelas')
+                                                ?? data_get($journal, 'classroom.name')
+                                                ?? data_get($journal, 'classroom.nama_kelas')
+                                                ?? data_get($journal, 'classRoom.name')
+                                                ?? data_get($journal, 'class_room.name')
+                                                ?? data_get($journal, 'rombel.name')
+                                                ?? data_get($journal, 'rombel.nama_rombel')
+                                                ?? data_get($journal, 'kelas.name')
+                                                ?? data_get($journal, 'kelas.nama_kelas')
+                                                ?? (is_scalar($journal->nama_kelas ?? null) ? $journal->nama_kelas : null)
+                                                ?? (is_scalar($journal->kelas ?? null) ? $journal->kelas : null)
+                                                ?? (is_scalar($journal->class_name ?? null) ? $journal->class_name : null)
+                                                ?? (is_scalar($journal->class ?? null) ? $journal->class : null)
+                                                ?? '-';
+
+                                            $rawTopic = data_get($journal, 'subject.name')
+                                                ?? data_get($journal, 'materi_pembelajaran')
+                                                ?? data_get($journal, 'materi')
+                                                ?? data_get($journal, 'topic')
+                                                ?? '-';
+
+                                            if (is_array($rawTopic) || is_object($rawTopic)) {
+                                                $topicDisplay = data_get($rawTopic, 'name')
+                                                    ?? data_get($rawTopic, 'title')
+                                                    ?? data_get($rawTopic, 'materi')
+                                                    ?? '-';
+                                            } else {
+                                                $topicDisplay = $rawTopic;
+                                            }
+                                        @endphp
+                                        <tr>
+                                            <td class="text-secondary">{{ $rowNumber }}</td>
+                                            <td>{{ $journal->tanggal ?? $journal->date ?? '-' }}</td>
+                                            <td class="fw-medium">
+                                                {{ data_get($journal, 'teacher.name') ?? $journal->nama_guru ?? (auth()->user()->name ?? '-') }}
+                                            </td>
+                                            <td>
+                                                <span class="badge text-bg-light border fw-semibold">{{ $classDisplay }}</span>
+                                            </td>
+                                            <td>{{ $topicDisplay }}</td>
+                                            <td class="text-end">
+                                                <div class="d-inline-flex align-items-center gap-1">
+                                                    <a href="{{ route('journals.edit', $journal) }}"
+                                                       class="btn btn-sm btn-outline-warning fw-semibold rounded-2">
+                                                        <i class="bi bi-pencil-square me-1"></i>Edit
+                                                    </a>
+                                                    <form action="{{ route('journals.destroy', $journal) }}"
+                                                          method="POST"
+                                                          class="d-inline m-0"
+                                                          onsubmit="return confirm('Yakin ingin menghapus jurnal ini?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-danger fw-semibold rounded-2">
+                                                            <i class="bi bi-trash me-1"></i>Hapus
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center text-secondary py-4">
+                                                Belum ada data jurnal mengajar yang tercatat.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @if(method_exists($items, 'links'))
+                            <div class="mt-3">
+                                {{ $items->links() }}
+                            </div>
+                        @endif
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
