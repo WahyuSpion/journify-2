@@ -8,17 +8,14 @@ use Illuminate\Support\Facades\Hash;
 
 class UserRoleSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        user::updateOrCreate(
-            ['email' => 'kurikulum@journify.test'],
+        User::updateOrCreate(
+            ['email' => config('services.journify.admin_email') ?: 'kurikulum@journify.test'],
             [
                 'name' => 'Admin Kurikulum',
-                'password' => Hash::make('password123'),
-                'role'=> 'admin_kurikulum', 
+                'password' => Hash::make(config('services.journify.admin_password') ?: 'password123'),
+                'role' => 'admin_kurikulum',
             ]
         );
 
@@ -26,7 +23,7 @@ class UserRoleSeeder extends Seeder
             ['email' => 'guru@journify.test'],
             [
                 'name' => 'Guru Pengajar',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make(config('services.journify.guru_password') ?: 'password123'),
                 'role' => 'guru',
             ]
         );
