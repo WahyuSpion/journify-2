@@ -259,30 +259,27 @@
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label for="tanggal" class="form-label">Tanggal</label>
+                                            <label for="date" class="form-label">Tanggal</label>
                                             <input type="date"
-                                                   id="tanggal"
-                                                   name="tanggal"
-                                                   value="{{ old('tanggal', now()->toDateString()) }}"
-                                                   class="form-control @error('tanggal') is-invalid @enderror">
-                                            @error('tanggal')
+                                                   id="date"
+                                                   name="date"
+                                                   value="{{ old('date', now()->toDateString()) }}"
+                                                   class="form-control @error('date') is-invalid @enderror">
+                                            @error('date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
                                     </div>
 
                                     <div class="mb-4">
-                                        <label for="materi_pembelajaran" class="form-label">Materi Pembelajaran</label>
-                                        <select id="materi_pembelajaran"
-                                                name="materi_pembelajaran"
-                                                class="form-select @error('materi_pembelajaran') is-invalid @enderror">
+                                        <label for="subject_id" class="form-label">Materi Pembelajaran</label>
+                                        <select id="subject_id"
+                                                name="subject_id"
+                                                class="form-select @error('subject_id') is-invalid @enderror">
                                             <option value="">Pilih Materi Pembelajaran</option>
                                             @foreach($topicOptions as $topic)
                                                 @php
-                                                    $mVal = data_get($topic, 'id')
-                                                        ?? data_get($topic, 'name')
-                                                        ?? data_get($topic, 'nama')
-                                                        ?? data_get($topic, 'title')
+                                                    $mId = data_get($topic, 'id')
                                                         ?? (is_scalar($topic) ? $topic : '');
 
                                                     $mLabel = data_get($topic, 'name')
@@ -292,12 +289,12 @@
                                                         ?? data_get($topic, 'subject_name')
                                                         ?? (is_scalar($topic) ? $topic : 'Materi');
                                                 @endphp
-                                                <option value="{{ $mVal }}" {{ (string) old('materi_pembelajaran') === (string) $mVal ? 'selected' : '' }}>
+                                                <option value="{{ $mId }}" {{ (string) old('subject_id') === (string) $mId ? 'selected' : '' }}>
                                                     {{ $mLabel }}
                                                 </option>
                                             @endforeach
                                         </select>
-                                        @error('materi_pembelajaran')
+                                        @error('subject_id')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
