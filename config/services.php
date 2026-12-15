@@ -34,5 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+        'journify' => [
+        'admin_email'    => env('Journify_admin_email'),
+        'admin_password' => env('Journify_admin_password'),
+        'guru_password'  => env('GURU_PASSWORD'),
+    ],
 
 ];
