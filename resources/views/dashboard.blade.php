@@ -246,10 +246,22 @@
                                             @forelse($recentJournals ?? [] as $journal)
                                                 @php
                                                     $classDisplay = data_get($journal, 'schoolClass.name')
+                                                        ?? data_get($journal, 'schoolClass.nama_kelas')
+                                                        ?? data_get($journal, 'schoolClass.nama')
                                                         ?? data_get($journal, 'school_class.name')
+                                                        ?? data_get($journal, 'school_class.nama_kelas')
+                                                        ?? data_get($journal, 'classroom.name')
+                                                        ?? data_get($journal, 'classroom.nama_kelas')
+                                                        ?? data_get($journal, 'classRoom.name')
+                                                        ?? data_get($journal, 'class_room.name')
+                                                        ?? data_get($journal, 'rombel.name')
+                                                        ?? data_get($journal, 'rombel.nama_rombel')
                                                         ?? data_get($journal, 'kelas.name')
+                                                        ?? data_get($journal, 'kelas.nama_kelas')
+                                                        ?? (is_scalar($journal->nama_kelas ?? null) ? $journal->nama_kelas : null)
                                                         ?? (is_scalar($journal->kelas ?? null) ? $journal->kelas : null)
                                                         ?? (is_scalar($journal->class_name ?? null) ? $journal->class_name : null)
+                                                        ?? (is_scalar($journal->class ?? null) ? $journal->class : null)
                                                         ?? '-';
 
                                                     $rawTopic = data_get($journal, 'subject.name')
